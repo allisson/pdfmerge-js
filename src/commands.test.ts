@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildConvertArgs, buildMergeArgs, DEF_PATH, needsConversion, pdfxDefinition } from "./commands";
+import { buildConvertArgs, buildMergeArgs, DEF_PATH, definitionFile, needsConversion } from "./commands";
 
 describe("buildMergeArgs", () => {
   it("keeps the given order and takes every page", () => {
@@ -25,14 +25,22 @@ describe("buildConvertArgs", () => {
     const args = buildConvertArgs("pdf-x-1a", "/in.pdf", "/out.pdf");
     expect(args).toContain("-sProcessColorModel=DeviceCMYK");
     expect(args.slice(-2)).toEqual([DEF_PATH, "/in.pdf"]);
-    expect(pdfxDefinition("pdf-x-1a")).toContain("PDF/X-1a:2001");
+    expect(definitionFile("pdf-x-1a")).toContain("PDF/X-1a:2001");
   });
 
-  it("converts PDF/A without a definition file", () => {
+  it("adds the PDF/A definition file, with the sRGB OutputIntent, before the input", () => {
     const args = buildConvertArgs("pdf-a", "/in.pdf", "/out.pdf");
     expect(args).toContain("-dPDFA=1");
-    expect(args).not.toContain(DEF_PATH);
-    expect(args.at(-1)).toBe("/in.pdf");
+    expect(args.slice(-2)).toEqual([DEF_PATH, "/in.pdf"]);
+    const def = definitionFile("pdf-a");
+    expect(def).toContain("(%rom%iccprofiles/srgb.icc)");
+    expect(def).toContain("/S /GTS_PDFA1");
+    expect(def).toContain("/OutputIntents");
+  });
+
+  it("uses no definition file for plain PDF", () => {
+    expect(definitionFile("pdf")).toBeUndefined();
+    expect(buildConvertArgs("pdf", "/in.pdf", "/out.pdf")).not.toContain(DEF_PATH);
   });
 
   it("skips Ghostscript for plain PDF only", () => {

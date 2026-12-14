@@ -7,11 +7,11 @@ import {
   buildConvertArgs,
   buildMergeArgs,
   DEF_PATH,
+  definitionFile,
   MERGED_PATH,
   needsConversion,
   OUTPUT_PATH,
   type OutputFormat,
-  pdfxDefinition,
 } from "./commands";
 
 export type MergeRequest = { files: { name: string; data: ArrayBuffer }[]; format: OutputFormat };
@@ -67,7 +67,7 @@ async function runGhostscript(format: OutputFormat, merged: Uint8Array): Promise
   })) as Tool;
   gs.FS.mkdir("/work");
   gs.FS.writeFile(MERGED_PATH, merged);
-  const def = pdfxDefinition(format);
+  const def = definitionFile(format);
   if (def !== undefined) {
     gs.FS.writeFile(DEF_PATH, def);
   }

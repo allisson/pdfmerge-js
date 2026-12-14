@@ -6,7 +6,7 @@ export type OutputFormat = (typeof OUTPUT_FORMATS)[number];
 
 export const MERGED_PATH = "/work/merged.pdf";
 export const OUTPUT_PATH = "/work/output.pdf";
-export const DEF_PATH = "/work/PDFX_def.ps";
+export const DEF_PATH = "/work/def.ps";
 
 export function buildMergeArgs(inputPaths: string[], outputPath: string): string[] {
   if (inputPaths.length === 0) {
@@ -15,7 +15,23 @@ export function buildMergeArgs(inputPaths: string[], outputPath: string): string
   return ["--empty", "--pages", ...inputPaths.flatMap((p) => [p, "1-z"]), "--", outputPath];
 }
 
-const PDFX_DEF: Partial<Record<OutputFormat, string>> = {
+// PostScript pdfmark files run before the input. PDF/A embeds the sRGB profile
+// from the Ghostscript ROM as the OutputIntent, which PDF/A requires.
+const DEFINITIONS: Partial<Record<OutputFormat, string>> = {
+  "pdf-a": `%!
+/ICCProfile (%rom%iccprofiles/srgb.icc) def
+[/_objdef {icc_PDFA} /type /stream /OBJ pdfmark
+[{icc_PDFA} << /N 3 >> /PUT pdfmark
+[{icc_PDFA} ICCProfile (r) file /PUT pdfmark
+[/_objdef {OutputIntent_PDFA} /type /dict /OBJ pdfmark
+[{OutputIntent_PDFA} <<
+  /Type /OutputIntent
+  /S /GTS_PDFA1
+  /DestOutputProfile {icc_PDFA}
+  /OutputConditionIdentifier (sRGB)
+>> /PUT pdfmark
+[{Catalog} <</OutputIntents [ {OutputIntent_PDFA} ]>> /PUT pdfmark
+`,
   "pdf-x-1a": `%!
 [ /GTS_PDFXVersion (PDF/X-1:2001)
   /GTS_PDFXConformance (PDF/X-1a:2001)
@@ -42,8 +58,8 @@ const FORMAT_FLAGS: Record<OutputFormat, string[]> = {
 };
 
 /** PostScript pdfmark file the format needs before the input, if any. */
-export function pdfxDefinition(format: OutputFormat): string | undefined {
-  return PDFX_DEF[format];
+export function definitionFile(format: OutputFormat): string | undefined {
+  return DEFINITIONS[format];
 }
 
 /** Whether the format needs Ghostscript; plain PDF is the qpdf merge as is. */
@@ -60,7 +76,7 @@ export function buildConvertArgs(format: OutputFormat, inputPath: string, output
     `-sOutputFile=${outputPath}`,
     ...FORMAT_FLAGS[format],
   ];
-  if (pdfxDefinition(format) !== undefined) {
+  if (definitionFile(format) !== undefined) {
     args.push(DEF_PATH);
   }
   args.push(inputPath);

@@ -28,8 +28,11 @@ test("plain PDF merges the files in order without Ghostscript", async ({ page })
   expect(requests.some((u) => u.includes("/gs-"))).toBe(false);
 });
 
-test("PDF/A output carries the PDF/A identification", async ({ page }) => {
-  expect(await mergeAs(page, "pdf-a")).toContain("pdfaid:part");
+test("PDF/A output carries the PDF/A identification and the sRGB OutputIntent", async ({ page }) => {
+  const pdf = await mergeAs(page, "pdf-a");
+  expect(pdf).toContain("pdfaid:part");
+  expect(pdf).toMatch(/\/OutputIntents\s*\[/);
+  expect(pdf).toContain("/GTS_PDFA1");
 });
 
 test("PDF/X-1a output carries the PDF/X version", async ({ page }) => {
