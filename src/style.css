@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer components {
+  .card {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl hover:border-white/20 transition-all duration-300 rounded-3xl p-6 sm:p-8;
+  }
+  .step {
+    @apply text-sm font-bold tracking-widest uppercase mb-6 flex items-center gap-2;
+  }
+  .step-num {
+    @apply flex items-center justify-center w-6 h-6 rounded-full text-xs;
+  }
+  .btn-primary {
+    @apply flex items-center justify-center gap-2 rounded-xl font-bold tracking-wide text-sm bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-[0_0_15px_rgba(139,92,246,0.3)] hover:shadow-[0_0_25px_rgba(139,92,246,0.5)] transition-all duration-300 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-icon {
+    @apply flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 disabled:opacity-20 disabled:pointer-events-none transition-all active:scale-95;
+  }
+  .alert-error {
+    @apply flex items-center gap-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-4 text-sm shadow-lg;
+  }
+}

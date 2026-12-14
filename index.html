@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Merge PDFs into PDF, PDF/A or PDF/X in your browser. Your files never leave your device." />
+    <title>PDF Merge</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="min-h-screen bg-slate-950 font-sans antialiased text-slate-300 text-base leading-relaxed selection:bg-indigo-500/30">
+    <div class="fixed top-0 w-full z-50 bg-slate-950/60 backdrop-blur-xl border-b border-white/5 shadow-sm">
+      <div class="container mx-auto px-4 max-w-3xl flex justify-between items-center h-16">
+        <a href="/" class="text-xl font-bold tracking-tight text-white hover:text-indigo-400 transition-colors">PDF Merge</a>
+      </div>
+    </div>
+
+    <main class="container mx-auto px-4 pt-24 pb-10 max-w-3xl">
+      <div class="space-y-8">
+        <div class="text-center py-10">
+          <h1 class="text-5xl sm:text-6xl font-extrabold tracking-tight mb-6 text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-violet-400 to-cyan-400">PDF Merge</h1>
+          <p class="text-lg sm:text-xl text-slate-400 max-w-md mx-auto leading-relaxed font-medium">
+            Upload PDFs, arrange them, choose a format, and download the result.
+          </p>
+          <p class="mt-3 text-sm text-cyan-400/70 font-medium">Everything runs in your browser — your files never leave your device.</p>
+        </div>
+
+        <section class="card">
+          <h2 class="step text-cyan-400"><span class="step-num bg-cyan-400/20 text-cyan-300">1</span> Add PDF Files</h2>
+          <button
+            id="drop-zone"
+            type="button"
+            class="group w-full border-2 border-dashed border-cyan-500/30 rounded-3xl p-14 text-center cursor-pointer bg-cyan-950/20 hover:border-cyan-400 hover:bg-cyan-900/30 transition-all duration-300"
+          >
+            <span class="block text-6xl mb-4 select-none transition-transform duration-300 group-hover:-translate-y-2">📂</span>
+            <span class="block text-lg font-semibold mb-1 text-slate-200">Drop PDF files here</span>
+            <span class="block text-sm text-cyan-400/60 font-medium tracking-wide">or click to browse your files</span>
+          </button>
+          <input id="file-input" type="file" multiple accept=".pdf,application/pdf" class="hidden" />
+          <div id="add-errors" class="mt-4 space-y-3 empty:hidden" role="alert"></div>
+        </section>
+
+        <div id="post-add-ui" class="hidden space-y-8">
+          <section class="card">
+            <h2 class="step text-violet-400"><span class="step-num bg-violet-400/20 text-violet-300">2</span> Arrange Files</h2>
+            <ul id="file-list" class="space-y-2"></ul>
+          </section>
+
+          <section class="card">
+            <h2 class="step text-indigo-400"><span class="step-num bg-indigo-400/20 text-indigo-300">3</span> Select Format &amp; Merge</h2>
+            <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-end">
+              <label class="flex-1 w-full sm:w-auto">
+                <span class="block pb-2 text-xs font-semibold tracking-widest uppercase text-slate-400">Output Format</span>
+                <select
+                  id="format"
+                  class="w-full sm:w-64 rounded-xl font-medium text-sm border border-white/10 bg-slate-900 px-4 py-3.5 text-slate-200 hover:border-violet-500/50 focus:ring-2 focus:ring-violet-500/30 outline-none"
+                >
+                  <option value="pdf">PDF (standard)</option>
+                  <optgroup label="PDF/A — Archival">
+                    <option value="pdf-a">PDF/A</option>
+                  </optgroup>
+                  <optgroup label="PDF/X — Print-ready">
+                    <option value="pdf-x-1a">PDF/X-1a</option>
+                    <option value="pdf-x-3">PDF/X-3</option>
+                  </optgroup>
+                </select>
+              </label>
+              <button id="merge" type="button" class="btn-primary px-8 py-3.5">Merge &amp; Convert</button>
+            </div>
+            <div id="status" class="mt-8 pt-6 border-t border-white/5" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="text-center px-4 py-8 mt-12 border-t border-white/5 text-slate-500">
+      <p class="text-xs tracking-wide">
+        PDF Merge — runs entirely in your browser ·
+        <a class="underline hover:text-slate-300" href="https://github.com/allisson/pdfmerge-js">source (AGPL-3.0)</a>
+      </p>
+    </footer>
+  </body>
+</html>
