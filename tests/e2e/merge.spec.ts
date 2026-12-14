@@ -35,12 +35,18 @@ test("PDF/A output carries the PDF/A identification and the sRGB OutputIntent", 
   expect(pdf).toContain("/GTS_PDFA1");
 });
 
-test("PDF/X-1a output carries the PDF/X version", async ({ page }) => {
-  expect(await mergeAs(page, "pdf-x-1a")).toContain("PDF/X-1a:2001");
+test("PDF/X-1a output carries the PDF/X version and the SWOP OutputIntent", async ({ page }) => {
+  const pdf = await mergeAs(page, "pdf-x-1a");
+  expect(pdf).toContain("PDF/X-1a:2001");
+  expect(pdf).toMatch(/\/OutputIntents\s*\[/);
+  expect(pdf).toContain("/GTS_PDFX");
 });
 
-test("PDF/X-3 output carries the PDF/X version", async ({ page }) => {
-  expect(await mergeAs(page, "pdf-x-3")).toContain("PDF/X-3:2002");
+test("PDF/X-3 output carries the PDF/X version and the SWOP OutputIntent", async ({ page }) => {
+  const pdf = await mergeAs(page, "pdf-x-3");
+  expect(pdf).toContain("PDF/X-3:2002");
+  expect(pdf).toMatch(/\/OutputIntents\s*\[/);
+  expect(pdf).toContain("/GTS_PDFX");
 });
 
 test("rejects a file that is not a PDF", async ({ page }) => {

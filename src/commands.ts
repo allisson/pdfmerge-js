@@ -15,6 +15,23 @@ export function buildMergeArgs(inputPaths: string[], outputPath: string): string
   return ["--empty", "--pages", ...inputPaths.flatMap((p) => [p, "1-z"]), "--", outputPath];
 }
 
+// PDF/X requires an OutputIntent: the SWOP CMYK profile from the Ghostscript ROM.
+const PDFX_OUTPUT_INTENT = `/ICCProfile (%rom%iccprofiles/default_cmyk.icc) def
+[/_objdef {icc_PDFX} /type /stream /OBJ pdfmark
+[{icc_PDFX} << /N 4 >> /PUT pdfmark
+[{icc_PDFX} ICCProfile (r) file /PUT pdfmark
+[/_objdef {OutputIntent_PDFX} /type /dict /OBJ pdfmark
+[{OutputIntent_PDFX} <<
+  /Type /OutputIntent
+  /S /GTS_PDFX
+  /OutputCondition (Commercial and specialty printing)
+  /OutputConditionIdentifier (CGATS TR 001)
+  /RegistryName (http://www.color.org)
+  /DestOutputProfile {icc_PDFX}
+>> /PUT pdfmark
+[{Catalog} <</OutputIntents [ {OutputIntent_PDFX} ]>> /PUT pdfmark
+`;
+
 // PostScript pdfmark files run before the input. PDF/A embeds the sRGB profile
 // from the Ghostscript ROM as the OutputIntent, which PDF/A requires.
 const DEFINITIONS: Partial<Record<OutputFormat, string>> = {
@@ -37,12 +54,12 @@ const DEFINITIONS: Partial<Record<OutputFormat, string>> = {
   /GTS_PDFXConformance (PDF/X-1a:2001)
   /Trapped /False
   /DOCINFO pdfmark
-`,
+${PDFX_OUTPUT_INTENT}`,
   "pdf-x-3": `%!
 [ /GTS_PDFXVersion (PDF/X-3:2002)
   /Trapped /False
   /DOCINFO pdfmark
-`,
+${PDFX_OUTPUT_INTENT}`,
 };
 
 const FORMAT_FLAGS: Record<OutputFormat, string[]> = {

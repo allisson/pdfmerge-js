@@ -38,6 +38,14 @@ describe("buildConvertArgs", () => {
     expect(def).toContain("/OutputIntents");
   });
 
+  it.each(["pdf-x-1a", "pdf-x-3"] as const)("embeds the SWOP OutputIntent for %s", (format) => {
+    const def = definitionFile(format);
+    expect(def).toContain("(%rom%iccprofiles/default_cmyk.icc)");
+    expect(def).toContain("/S /GTS_PDFX");
+    expect(def).toContain("/OutputConditionIdentifier (CGATS TR 001)");
+    expect(def).toContain("/OutputIntents");
+  });
+
   it("uses no definition file for plain PDF", () => {
     expect(definitionFile("pdf")).toBeUndefined();
     expect(buildConvertArgs("pdf", "/in.pdf", "/out.pdf")).not.toContain(DEF_PATH);
