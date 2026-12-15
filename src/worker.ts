@@ -14,7 +14,7 @@ import {
   type OutputFormat,
 } from "./commands";
 
-export type MergeRequest = { files: { name: string; data: ArrayBuffer }[]; format: OutputFormat };
+export type MergeRequest = { files: { name: string; data: ArrayBuffer }[]; format: OutputFormat; title: string };
 export type MergeResponse = { ok: true; pdf: Uint8Array } | { ok: false; message: string; detail: string };
 
 class ToolError extends Error {
@@ -56,7 +56,7 @@ async function runQpdf(inputs: Uint8Array[]): Promise<Uint8Array> {
   return qpdf.FS.readFile(MERGED_PATH);
 }
 
-async function runGhostscript(format: OutputFormat, merged: Uint8Array): Promise<Uint8Array> {
+async function runGhostscript(format: OutputFormat, title: string, merged: Uint8Array): Promise<Uint8Array> {
   const log: string[] = [];
   const { default: createGs } = await import("@gs-wasm/gs.js");
   const { default: gsWasmUrl } = await import("@gs-wasm/gs.wasm?url");
@@ -67,7 +67,7 @@ async function runGhostscript(format: OutputFormat, merged: Uint8Array): Promise
   })) as Tool;
   gs.FS.mkdir("/work");
   gs.FS.writeFile(MERGED_PATH, merged);
-  const def = definitionFile(format);
+  const def = definitionFile(format, title);
   if (def !== undefined) {
     gs.FS.writeFile(DEF_PATH, def);
   }
@@ -80,7 +80,7 @@ async function runGhostscript(format: OutputFormat, merged: Uint8Array): Promise
 
 export async function mergeAndConvert(req: MergeRequest): Promise<Uint8Array> {
   const merged = await runQpdf(req.files.map((f) => new Uint8Array(f.data)));
-  return needsConversion(req.format) ? runGhostscript(req.format, merged) : merged;
+  return needsConversion(req.format) ? runGhostscript(req.format, req.title, merged) : merged;
 }
 
 self.onmessage = async (event: MessageEvent<MergeRequest>) => {

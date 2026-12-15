@@ -32,11 +32,10 @@ const PDFX_OUTPUT_INTENT = `/ICCProfile (%rom%iccprofiles/default_cmyk.icc) def
 [{Catalog} <</OutputIntents [ {OutputIntent_PDFX} ]>> /PUT pdfmark
 `;
 
-// PostScript pdfmark files run before the input. PDF/A embeds the sRGB profile
+// PostScript pdfmark bodies run before the input. PDF/A embeds the sRGB profile
 // from the Ghostscript ROM as the OutputIntent, which PDF/A requires.
 const DEFINITIONS: Partial<Record<OutputFormat, string>> = {
-  "pdf-a": `%!
-/ICCProfile (%rom%iccprofiles/srgb.icc) def
+  "pdf-a": `/ICCProfile (%rom%iccprofiles/srgb.icc) def
 [/_objdef {icc_PDFA} /type /stream /OBJ pdfmark
 [{icc_PDFA} << /N 3 >> /PUT pdfmark
 [{icc_PDFA} ICCProfile (r) file /PUT pdfmark
@@ -49,14 +48,12 @@ const DEFINITIONS: Partial<Record<OutputFormat, string>> = {
 >> /PUT pdfmark
 [{Catalog} <</OutputIntents [ {OutputIntent_PDFA} ]>> /PUT pdfmark
 `,
-  "pdf-x-1a": `%!
-[ /GTS_PDFXVersion (PDF/X-1:2001)
+  "pdf-x-1a": `[ /GTS_PDFXVersion (PDF/X-1:2001)
   /GTS_PDFXConformance (PDF/X-1a:2001)
   /Trapped /False
   /DOCINFO pdfmark
 ${PDFX_OUTPUT_INTENT}`,
-  "pdf-x-3": `%!
-[ /GTS_PDFXVersion (PDF/X-3:2002)
+  "pdf-x-3": `[ /GTS_PDFXVersion (PDF/X-3:2002)
   /Trapped /False
   /DOCINFO pdfmark
 ${PDFX_OUTPUT_INTENT}`,
@@ -74,9 +71,23 @@ const FORMAT_FLAGS: Record<OutputFormat, string[]> = {
   "pdf-x-3": ["-dPDFX", "-sColorConversionStrategy=UseDeviceIndependentColor"],
 };
 
-/** PostScript pdfmark file the format needs before the input, if any. */
-export function definitionFile(format: OutputFormat): string | undefined {
-  return DEFINITIONS[format];
+/** PDF text string in UTF-16BE hex, so any title needs no escaping. */
+export function pdfTextString(text: string): string {
+  let hex = "FEFF";
+  for (let i = 0; i < text.length; i++) {
+    hex += text.charCodeAt(i).toString(16).toUpperCase().padStart(4, "0");
+  }
+  return `<${hex}>`;
+}
+
+/**
+ * PostScript pdfmark file the format needs before the input, if any. It also
+ * sets the document title: the PDF/X preflight rejects a file without one.
+ */
+export function definitionFile(format: OutputFormat, title: string): string | undefined {
+  const body = DEFINITIONS[format];
+  if (body === undefined) return undefined;
+  return `%!\n[ /Title ${pdfTextString(title)} /DOCINFO pdfmark\n${body}`;
 }
 
 /** Whether the format needs Ghostscript; plain PDF is the qpdf merge as is. */
@@ -93,7 +104,7 @@ export function buildConvertArgs(format: OutputFormat, inputPath: string, output
     `-sOutputFile=${outputPath}`,
     ...FORMAT_FLAGS[format],
   ];
-  if (definitionFile(format) !== undefined) {
+  if (DEFINITIONS[format] !== undefined) {
     args.push(DEF_PATH);
   }
   args.push(inputPath);

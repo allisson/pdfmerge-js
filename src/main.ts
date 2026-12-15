@@ -18,6 +18,7 @@ const dropZone = $<HTMLButtonElement>("drop-zone");
 const addErrors = $<HTMLDivElement>("add-errors");
 const fileList = $<HTMLUListElement>("file-list");
 const formatSelect = $<HTMLSelectElement>("format");
+const titleInput = $<HTMLInputElement>("title");
 const mergeButton = $<HTMLButtonElement>("merge");
 const statusBox = $<HTMLDivElement>("status");
 
@@ -42,6 +43,9 @@ async function addFiles(list: FileList | File[]) {
     else files.push(file);
   }
   addErrors.replaceChildren(...errors.map((e) => el("div", "alert-error", e)));
+  if (titleInput.value.trim() === "" && files.length > 0) {
+    titleInput.value = files[0].name.replace(/\.pdf$/i, "");
+  }
   setStatus({ kind: "ready" });
 }
 
@@ -109,7 +113,7 @@ function renderStatus() {
       ok.append(el("span", "font-medium", "Merge complete!"));
       const link = el("a", "btn-primary px-10 py-4 w-fit", "Download PDF");
       link.href = status.url;
-      link.download = "merged.pdf";
+      link.download = `${title()}.pdf`;
       statusBox.replaceChildren(ok, link);
       break;
     }
@@ -137,14 +141,21 @@ function render() {
   $("post-add-ui").classList.toggle("hidden", files.length === 0);
   mergeButton.disabled = status.kind === "processing";
   formatSelect.disabled = status.kind === "processing";
+  titleInput.disabled = status.kind === "processing";
   renderFiles();
   renderStatus();
+}
+
+/** Document title and download name; falls back when the field is cleared. */
+function title(): string {
+  return titleInput.value.trim() || "merged";
 }
 
 async function merge() {
   setStatus({ kind: "processing" });
   const request: MergeRequest = {
     format: formatSelect.value as OutputFormat,
+    title: title(),
     files: await Promise.all(files.map(async (f) => ({ name: f.name, data: await f.arrayBuffer() }))),
   };
   // A fresh worker per run: its WASM memory is released when it is terminated.
@@ -189,6 +200,7 @@ dropZone.ondrop = (event) => {
   if (event.dataTransfer) addFiles(event.dataTransfer.files);
 };
 formatSelect.onchange = () => setStatus({ kind: "ready" });
+titleInput.oninput = () => setStatus({ kind: "ready" });
 mergeButton.onclick = () => merge();
 
 render();
